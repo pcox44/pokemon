@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Pokémon Coupon Collector Simulator</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
 :root{
   --bg1:#06111f;
@@ -226,11 +228,14 @@ tr:last-child td{border-bottom:0;}
   .canvas-toolbar{align-items:flex-start; flex-direction:column;}
 }
 </style>
+<link rel="icon" type="image/png" href="https://pcox44.github.io/math/favicon.png">
+<style>.coxhome{display:inline-block;margin-bottom:12px;color:inherit;font-weight:800;text-underline-offset:3px;position:relative;z-index:2}</style>
 </head>
 <body>
 <div class="app">
   <section class="hero">
     <div>
+      <a class="coxhome" href="https://pcox44.github.io/math/cool.html">Mr. Cox's Math Stuff</a>
       <h1>Gotta Catch <span>’Em All</span></h1>
       <p>A visual coupon collector simulator. Each random encounter is equally likely. How many picks does it take to collect every Pokémon in your Pokédex?</p>
     </div>
@@ -284,6 +289,11 @@ tr:last-child td{border-bottom:0;}
       <strong>Math idea:</strong> if there are \(n\) equally likely Pokémon, the expected number of encounters to collect all of them is
       <strong>\(nH_n=n(1+\frac12+\cdots+\frac1n)\)</strong>.
     </p>
+    <p class="explain">
+      <strong>Why?</strong> Once you have \(k\) of them, the chance that the next one is new is \(\frac{n-k}{n}\), so it takes \(\frac{n}{n-k}\) tries on average. Add those waits up. The very last one takes \(n\) tries all by itself.
+    </p>
+    <p class="explain" id="nextWait"></p>
+    <p class="explain"><strong>Try this:</strong> about how many encounters does it take to catch half of them? Compare that with catching the second half.</p>
   </aside>
 
   <main class="main">
@@ -619,8 +629,8 @@ function drawHistogram(){
     hctx.fillText('Run trials to build the distribution.', 16, 52);
     return;
   }
-  const min = Math.min(...allTrials);
-  const max = Math.max(...allTrials);
+  let min = Infinity, max = 0;
+  for (const v of allTrials) { if (v < min) min = v; if (v > max) max = v; }
   const bins = Math.min(34, Math.max(8, Math.ceil(Math.sqrt(allTrials.length))));
   const span = Math.max(1, max - min + 1);
   const binWidthValue = span / bins;
@@ -649,6 +659,8 @@ function drawHistogram(){
     drawRoundedRect(hctx,x,y,Math.max(2,bw-4),bh,5);
     hctx.fill();
   });
+  const ex = expectedPicks();
+  if (ex >= min && ex <= max) { const x = left + (ex - min) / span * plotW; hctx.strokeStyle = '#fff'; hctx.lineWidth = 2; hctx.setLineDash([5,4]); hctx.beginPath(); hctx.moveTo(x, top - 6); hctx.lineTo(x, top + plotH); hctx.stroke(); hctx.setLineDash([]); hctx.fillStyle = '#fff'; hctx.font = '800 11px sans-serif'; hctx.textAlign = x > W * .65 ? 'right' : 'left'; hctx.fillText('expected ' + fmt(ex), x + (x > W * .65 ? -6 : 6), top + 2); }
   hctx.fillStyle = 'rgba(255,255,255,.70)';
   hctx.font = '800 11px sans-serif';
   hctx.textAlign = 'center';
@@ -674,6 +686,7 @@ function updateStats(){
   $('expectedStat').textContent = fmt(exp);
   $('lastStat').textContent = allTrials.length ? allTrials.at(-1) : '—';
   $('totalPicksStat').textContent = totalPicks.toLocaleString();
+  { const left = nPokemon - collected.size; $('nextWait').innerHTML = left > 0 ? `<strong>Right now:</strong> ${left} of ${nPokemon} still missing, so the next new one should take about ${fmt(nPokemon / left)} encounter${nPokemon === left ? '' : 's'}.` : ''; }
   $('progressBar').style.width = `${nPokemon ? (collected.size / nPokemon) * 100 : 0}%`;
   const tbody = $('historyBody');
   tbody.innerHTML = '';
@@ -711,6 +724,7 @@ $('displayMode').addEventListener('change', draw);
 $('speedMode').addEventListener('change', () => { if(running && nTrials > 25) return; });
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('keydown', e => {
+  if (e.target.matches('input,select,button') || e.ctrlKey || e.metaKey) return;
   if(e.key.toLowerCase() === 'r') resetState(true);
   if(e.key === ' ') { e.preventDefault(); if(!running) startSimulation(); }
 });
