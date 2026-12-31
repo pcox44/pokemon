@@ -70,12 +70,12 @@ h2 { font-size:1.5rem; font-weight:850; font-stretch:110%; letter-spacing:-.02em
 <div class="card"><h2>How long did each new one take?</h2><p>Encounters since the last new catch. The black steps show the average wait.</p><canvas id="waits" role="img" aria-label="Encounters needed for each new catch"></canvas></div>
 <div class="card"><h2>How many encounters to catch them all?</h2><canvas class="graph" id="hist"></canvas></div>
 </main></div>
-<section class="ideas"><div><h2>What's going on</h2>
+<section class="ideas"><div><h2>What's Going On</h2>
 <p>Suppose there are \(n\) Pokémon and you already have \(k\). The chance that the next one is new is \(\dfrac{n-k}n\), so the average wait for a new one is \(\dfrac n{n-k}\) encounters.</p>
 <p>At first almost everything is new. The very last one takes \(n\) encounters all by itself, on average. Add up every wait:
 \[\frac nn+\frac n{n-1}+\cdots+\frac n2+\frac n1=n\left(1+\frac12+\frac13+\cdots+\frac1n\right)\]</p>
 <p>That's \(n\) times a piece of the harmonic series. Mathematicians call this the coupon collector's problem. It works for cereal box toys and trading cards too.</p></div>
-<div><h2>Try this</h2><ol><li>Guess first: with 12 Pokémon, how many encounters will it take to catch all 12?</li><li>Compare catching the first half with catching the second half. How many times longer is the second half?</li><li>For all 151, the average is about 845. About how many times does each one show up while you wait for the last?</li><li>Why does the graph have a long tail on the right but not on the left?</li></ol></div></section>
+<div><h2>Try This</h2><ol><li>Guess first: with 12 Pokémon, how many encounters will it take to catch all 12?</li><li>Compare catching the first half with catching the second half. How many times longer is the second half?</li><li>For all 151, the average is about 845. About how many times does each one show up while you wait for the last?</li><li>Why does the graph have a long tail on the right but not on the left?</li></ol></div></section>
 <script>
 const $=i=>document.getElementById(i), K='#161412', R='#d9201f', B='#1769b5', Y='#ffce2e', W='#fff', P='#f3f1ee', calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const num=(x,d=3)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–', whole=x=>x.toLocaleString('en-US'), pct=(x,d=1)=>Number.isFinite(x)?(100*x).toFixed(d)+'%':'–';
@@ -134,5 +134,6 @@ function stats(){const e=E(),ks=Object.keys(tally).map(Number).sort((a,b)=>a-b);
 function clear(){halt();tally={};n=sum=0;fresh();dex();tell('Nothing caught yet.');stats()}
 $('N').oninput=()=>{N=+$('N').value;$('no').textContent=N;clear()};$('reset').onclick=clear;addEventListener('resize',stats);document.fonts.ready.then(stats);clear();
 </script>
+<script src="https://pcox44.github.io/math/sims/guide.js" data-sim="pokemon"></script>
 </body>
 </html>
